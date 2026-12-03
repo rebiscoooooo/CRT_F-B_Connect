@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
 import Pagination from '@/Components/Pagination';
+import ResourceGrid from '@/Components/ResourceGrid';
 import {
     FolderKanban,
     Search,
@@ -9,10 +10,7 @@ import {
     Image as ImageIcon,
     FileText,
     BookOpen,
-    Folder,
-    Eye,
-    Download,
-    ArrowRight
+    Folder
 } from 'lucide-react';
 
 export default function StudentResourceIndex({ categories = [], resources = { data: [] }, filters = {} }) {
@@ -151,75 +149,7 @@ export default function StudentResourceIndex({ categories = [], resources = { da
 
             {/* Resources Grid */}
             {resources.data && resources.data.length > 0 ? (
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 mb-8">
-                    {resources.data.map((res) => (
-                        <div
-                            key={res.id}
-                            className="cyber-glass-card cyber-glass-card-hover overflow-hidden flex flex-col group"
-                        >
-                            <div className="relative aspect-video bg-[#061923] flex items-center justify-center overflow-hidden border-b border-[#A8E6E8]/15">
-                                {res.thumbnail_url ? (
-                                    <img src={res.thumbnail_url} alt={res.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
-                                ) : res.resource_type === 'illustration' && res.file_url ? (
-                                    <img src={res.file_url} alt={res.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
-                                ) : (
-                                    <div className="text-[#A8E6E8]/40">
-                                        {res.resource_type === 'video' ? <Video className="w-10 h-10 text-[#2EC4D6]" /> :
-                                         res.resource_type === 'pdf' ? <FileText className="w-10 h-10 text-emerald-400" /> :
-                                         <BookOpen className="w-10 h-10 text-amber-400" />}
-                                    </div>
-                                )}
-                                <span className={`absolute top-2.5 left-2.5 px-2 py-0.5 text-[10px] font-bold uppercase rounded shadow-md border ${
-                                    res.resource_type === 'video' ? 'bg-[#0B6E8A]/90 text-[#F4FBFC] border-[#2EC4D6]/40' :
-                                    res.resource_type === 'illustration' ? 'bg-sky-500/90 text-white border-sky-400/40' :
-                                    res.resource_type === 'pdf' ? 'bg-emerald-600/90 text-white border-emerald-400/40' :
-                                    'bg-amber-600/90 text-white border-amber-400/40'
-                                }`}>
-                                    {res.resource_type}
-                                </span>
-                            </div>
-
-                            <div className="p-5 flex-1 flex flex-col justify-between">
-                                <div>
-                                    <span className="text-[10px] font-bold uppercase tracking-wider text-[#2EC4D6] block mb-1">
-                                        {res.category?.name} {res.folder ? `› ${res.folder.name}` : ''}
-                                    </span>
-                                    <Link
-                                        href={`/student/resources/${res.id}`}
-                                        className="text-sm font-bold text-[#F4FBFC] group-hover:text-[#2EC4D6] transition-colors line-clamp-1 block"
-                                    >
-                                        {res.title}
-                                    </Link>
-                                    <p className="text-xs text-[#A8E6E8]/70 mt-1 line-clamp-2 leading-relaxed">
-                                        {res.description || 'Curriculum resource material.'}
-                                    </p>
-                                </div>
-
-                                <div className="mt-4 pt-3 border-t border-[#A8E6E8]/15 flex items-center justify-between text-xs text-[#A8E6E8]/70">
-                                    <span className="flex items-center gap-1"><Eye className="w-3.5 h-3.5 text-[#2EC4D6]" />{res.views_count} views</span>
-                                    <span className="font-mono text-[11px] text-[#A8E6E8]">{res.formatted_file_size}</span>
-                                </div>
-                            </div>
-
-                            <div className="px-5 py-3 bg-[#061923]/60 border-t border-[#A8E6E8]/15 flex items-center justify-between">
-                                <Link
-                                    href={`/student/resources/${res.id}`}
-                                    className="text-xs font-bold text-[#2EC4D6] hover:text-[#A8E6E8] flex items-center gap-1 group-hover:translate-x-1 transition-transform"
-                                >
-                                    Access Resource
-                                    <ArrowRight className="w-3.5 h-3.5" />
-                                </Link>
-                                <a
-                                    href={`/student/resources/${res.id}/download`}
-                                    className="p-1 text-[#A8E6E8]/60 hover:text-[#2EC4D6] rounded transition-colors"
-                                    title="Download"
-                                >
-                                    <Download className="w-4 h-4" />
-                                </a>
-                            </div>
-                        </div>
-                    ))}
-                </div>
+                <ResourceGrid resources={resources.data} mode="student" />
             ) : (
                 <div className="p-16 cyber-glass-card text-center text-xs text-[#A8E6E8]/60">
                     <FolderKanban className="w-12 h-12 text-[#A8E6E8]/30 mx-auto mb-3" />

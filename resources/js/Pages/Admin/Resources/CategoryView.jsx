@@ -3,19 +3,13 @@ import { Head, Link, router } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
 import Pagination from '@/Components/Pagination';
 import Modal from '@/Components/Modal';
+import ResourceGrid from '@/Components/ResourceGrid';
 import {
     Folder,
     FolderPlus,
     Plus,
     Search,
     ChevronRight,
-    ArrowLeft,
-    Video,
-    Image as ImageIcon,
-    FileText,
-    BookOpen,
-    Eye,
-    Download,
     Trash2,
     Edit3
 } from 'lucide-react';
@@ -117,24 +111,24 @@ export default function CategoryView({ category, folders = [], resources = { dat
                 </div>
 
                 {folders.length > 0 ? (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-4">
                         {folders.map((folder) => (
                             <div
                                 key={folder.id}
-                                className="cyber-glass-card cyber-glass-card-hover p-5 flex flex-col justify-between group"
+                                className="cyber-glass-card cyber-glass-card-hover p-3 sm:p-5 rounded-xl sm:rounded-2xl flex flex-col justify-between group"
                             >
                                 <div>
                                     <div className="flex items-start justify-between gap-2 mb-2">
-                                        <div className="p-2.5 rounded-xl bg-[#0B6E8A]/30 border border-[#A8E6E8]/20 text-[#2EC4D6] group-hover:scale-105 transition-transform">
-                                            <Folder className="w-5 h-5" />
+                                        <div className="p-2 sm:p-2.5 rounded-lg sm:rounded-xl bg-[#0B6E8A]/30 border border-[#A8E6E8]/20 text-[#2EC4D6] group-hover:scale-105 transition-transform">
+                                            <Folder className="w-4 h-4 sm:w-5 sm:h-5" />
                                         </div>
-                                        <div className="flex items-center gap-1">
+                                        <div className="flex items-center gap-0.5 sm:gap-1">
                                             <button
                                                 onClick={() => {
                                                     setEditingFolder({ ...folder });
                                                     setIsEditFolderOpen(true);
                                                 }}
-                                                className="p-1 text-[#A8E6E8]/60 hover:text-[#2EC4D6] rounded transition-colors"
+                                                className="p-1 text-[#A8E6E8]/60 hover:text-[#2EC4D6] rounded transition-colors cursor-pointer"
                                                 title="Rename / Edit"
                                             >
                                                 <Edit3 className="w-3.5 h-3.5" />
@@ -144,7 +138,7 @@ export default function CategoryView({ category, folders = [], resources = { dat
                                                     setDeletingFolder(folder);
                                                     setIsDeleteConfirmOpen(true);
                                                 }}
-                                                className="p-1 text-[#A8E6E8]/60 hover:text-[#2EC4D6] rounded transition-colors"
+                                                className="p-1 text-[#A8E6E8]/60 hover:text-[#2EC4D6] rounded transition-colors cursor-pointer"
                                                 title="Delete Folder"
                                             >
                                                 <Trash2 className="w-3.5 h-3.5" />
@@ -154,24 +148,25 @@ export default function CategoryView({ category, folders = [], resources = { dat
 
                                     <Link
                                         href={`/admin/resources/folder/${folder.id}`}
-                                        className="text-sm font-bold text-[#F4FBFC] hover:text-[#2EC4D6] transition-colors block"
+                                        className="text-xs sm:text-sm font-bold text-[#F4FBFC] hover:text-[#2EC4D6] transition-colors line-clamp-2 sm:line-clamp-1 block"
                                     >
                                         {folder.name}
                                     </Link>
-                                    <p className="text-xs text-[#A8E6E8]/70 mt-1 line-clamp-2 leading-relaxed">
+                                    <p className="hidden sm:block text-xs text-[#A8E6E8]/70 mt-1 line-clamp-2 leading-relaxed">
                                         {folder.description || 'Curriculum unit module folder.'}
                                     </p>
                                 </div>
 
-                                <div className="mt-4 pt-3 border-t border-[#A8E6E8]/15 flex items-center justify-between text-xs">
+                                <div className="mt-2.5 sm:mt-4 pt-2 sm:pt-3 border-t border-[#A8E6E8]/15 flex items-center justify-between text-[11px] sm:text-xs">
                                     <span className="font-semibold text-[#A8E6E8]">
-                                        {folder.resources_count} {folder.resources_count === 1 ? 'material' : 'materials'}
+                                        {folder.resources_count} {folder.resources_count === 1 ? 'item' : 'items'}
                                     </span>
                                     <Link
                                         href={`/admin/resources/folder/${folder.id}`}
-                                        className="font-bold text-[#2EC4D6] hover:text-[#A8E6E8] flex items-center gap-1 transition-colors"
+                                        className="font-bold text-[#2EC4D6] hover:text-[#A8E6E8] flex items-center gap-0.5 sm:gap-1 transition-colors"
                                     >
-                                        Open Folder
+                                        <span className="hidden sm:inline">Open Folder</span>
+                                        <span className="sm:hidden">Open</span>
                                         <ChevronRight className="w-3.5 h-3.5" />
                                     </Link>
                                 </div>
@@ -210,66 +205,11 @@ export default function CategoryView({ category, folders = [], resources = { dat
                 </div>
 
                 {resources.data && resources.data.length > 0 ? (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
-                        {resources.data.map((res) => (
-                            <div
-                                key={res.id}
-                                className="cyber-glass-card cyber-glass-card-hover overflow-hidden flex flex-col group"
-                            >
-                                <div className="relative aspect-video bg-[#061923] flex items-center justify-center overflow-hidden border-b border-[#A8E6E8]/15">
-                                    {res.thumbnail_url ? (
-                                        <img src={res.thumbnail_url} alt={res.title} className="w-full h-full object-cover" />
-                                    ) : res.resource_type === 'illustration' && res.file_url ? (
-                                        <img src={res.file_url} alt={res.title} className="w-full h-full object-cover" />
-                                    ) : (
-                                        <div className="text-[#A8E6E8]/40">
-                                            {res.resource_type === 'video' ? <Video className="w-10 h-10 text-[#2EC4D6]" /> :
-                                             res.resource_type === 'pdf' ? <FileText className="w-10 h-10 text-emerald-400" /> :
-                                             <BookOpen className="w-10 h-10 text-amber-400" />}
-                                        </div>
-                                    )}
-                                    <span className="absolute top-2.5 left-2.5 px-2 py-0.5 text-[10px] font-bold uppercase rounded bg-[#0B6E8A]/90 text-white border border-[#2EC4D6]/40">
-                                        {res.resource_type}
-                                    </span>
-                                </div>
-
-                                <div className="p-5 flex-1 flex flex-col justify-between">
-                                    <div>
-                                        <Link
-                                            href={`/admin/resources/${res.id}`}
-                                            className="text-sm font-bold text-[#F4FBFC] hover:text-[#2EC4D6] transition-colors line-clamp-1"
-                                        >
-                                            {res.title}
-                                        </Link>
-                                        <p className="text-xs text-[#A8E6E8]/70 mt-1 line-clamp-2 leading-relaxed">
-                                            {res.description || 'No description provided.'}
-                                        </p>
-                                    </div>
-                                    <div className="mt-4 pt-3 border-t border-[#A8E6E8]/15 flex items-center justify-between text-xs text-[#A8E6E8]/70 font-medium">
-                                        <span className="flex items-center gap-1"><Eye className="w-3.5 h-3.5 text-[#2EC4D6]" />{res.views_count}</span>
-                                        <span className="flex items-center gap-1"><Download className="w-3.5 h-3.5 text-[#2EC4D6]" />{res.downloads_count}</span>
-                                        <span className="font-mono text-[11px] text-[#A8E6E8]">{res.formatted_file_size}</span>
-                                    </div>
-                                </div>
-
-                                <div className="px-5 py-3 bg-[#061923]/60 border-t border-[#A8E6E8]/15 flex items-center justify-between">
-                                    <Link
-                                        href={`/admin/resources/${res.id}`}
-                                        className="text-xs font-bold text-[#2EC4D6] hover:text-[#A8E6E8] flex items-center gap-1 transition-colors"
-                                    >
-                                        View Resource
-                                        <ChevronRight className="w-3.5 h-3.5" />
-                                    </Link>
-                                    <Link
-                                        href={`/admin/resources/${res.id}/edit`}
-                                        className="text-xs text-[#A8E6E8]/60 hover:text-[#2EC4D6] transition-colors"
-                                    >
-                                        <Edit3 className="w-3.5 h-3.5" />
-                                    </Link>
-                                </div>
-                            </div>
-                        ))}
-                    </div>
+                    <ResourceGrid
+                        resources={resources.data}
+                        mode="admin"
+                        gridClassName="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-6 mb-8"
+                    />
                 ) : (
                     <div className="p-12 cyber-glass-card text-center text-xs text-[#A8E6E8]/60">
                         No resources uploaded in this category yet.

@@ -3,10 +3,10 @@ import { Head, Link, router } from '@inertiajs/react';
 import AppLayout from '@/Layouts/AppLayout';
 import Pagination from '@/Components/Pagination';
 import Modal from '@/Components/Modal';
+import ResourceGrid from '@/Components/ResourceGrid';
 import {
     FolderKanban,
     Search,
-    Filter,
     Plus,
     Video,
     Image as ImageIcon,
@@ -14,13 +14,7 @@ import {
     BookOpen,
     Folder,
     FolderPlus,
-    Eye,
-    Download,
-    ArrowRight,
-    MoreVertical,
-    SlidersHorizontal,
-    Trash2,
-    Edit3
+    ArrowRight
 } from 'lucide-react';
 
 export default function ResourceIndex({ categories = [], resources = { data: [] }, filters = {}, folders = [] }) {
@@ -115,14 +109,14 @@ export default function ResourceIndex({ categories = [], resources = { data: [] 
             </div>
 
             {/* Category Cards Carousel / Grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 mb-8">
+            <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 sm:gap-4 mb-6 sm:mb-8">
                 {categories.map((cat) => {
                     const IconComponent = categoryIcons[cat.slug] || Folder;
                     const isSelected = categoryFilter === cat.slug;
                     return (
                         <div
                             key={cat.id}
-                            className={`p-5 rounded-2xl border transition-all cursor-pointer relative group flex flex-col justify-between ${
+                            className={`p-3 sm:p-5 rounded-xl sm:rounded-2xl border transition-all cursor-pointer relative group flex flex-col justify-between ${
                                 isSelected
                                     ? 'bg-[#0B6E8A]/40 border-[#2EC4D6] shadow-lg shadow-[#2EC4D6]/20 ring-1 ring-[#2EC4D6]/40 text-[#F4FBFC]'
                                     : 'cyber-glass-card cyber-glass-card-hover'
@@ -130,33 +124,34 @@ export default function ResourceIndex({ categories = [], resources = { data: [] 
                             onClick={() => handleCategoryChange(isSelected ? '' : cat.slug)}
                         >
                             <div>
-                                <div className="flex items-center justify-between mb-3">
-                                    <div className={`p-2.5 rounded-xl border ${
+                                <div className="flex items-center justify-between mb-2 sm:mb-3">
+                                    <div className={`p-2 sm:p-2.5 rounded-lg sm:rounded-xl border ${
                                         isSelected
                                             ? 'bg-[#2EC4D6] text-[#061923] border-[#2EC4D6]'
                                             : 'bg-[#0B6E8A]/30 text-[#2EC4D6] border-[#A8E6E8]/20'
                                     } group-hover:scale-105 transition-transform`}>
-                                        <IconComponent className="w-5 h-5" />
+                                        <IconComponent className="w-4 h-4 sm:w-5 sm:h-5" />
                                     </div>
-                                    <span className="text-xs font-bold text-[#A8E6E8] bg-[#0B6E8A]/40 border border-[#A8E6E8]/20 px-2 py-0.5 rounded-full">
+                                    <span className="text-[11px] sm:text-xs font-bold text-[#A8E6E8] bg-[#0B6E8A]/40 border border-[#A8E6E8]/20 px-2 py-0.5 rounded-full">
                                         {cat.resources_count}
                                     </span>
                                 </div>
-                                <h3 className="text-sm font-bold text-[#F4FBFC] group-hover:text-[#2EC4D6] transition-colors">
+                                <h3 className="text-xs sm:text-sm font-bold text-[#F4FBFC] group-hover:text-[#2EC4D6] transition-colors line-clamp-1">
                                     {cat.name}
                                 </h3>
-                                <p className="text-[11px] text-[#A8E6E8]/70 mt-1 line-clamp-2 leading-relaxed">
+                                <p className="hidden sm:block text-[11px] text-[#A8E6E8]/70 mt-1 line-clamp-2 leading-relaxed">
                                     {cat.description}
                                 </p>
                             </div>
 
-                            <div className="mt-4 pt-3 border-t border-[#A8E6E8]/15 flex items-center justify-between">
+                            <div className="mt-2.5 sm:mt-4 pt-2 sm:pt-3 border-t border-[#A8E6E8]/15 flex items-center justify-between">
                                 <Link
                                     href={`/admin/resources/category/${cat.slug}`}
                                     onClick={(e) => e.stopPropagation()}
-                                    className="text-[11px] font-bold text-[#2EC4D6] hover:text-[#A8E6E8] inline-flex items-center gap-1 transition-colors"
+                                    className="text-[10px] sm:text-[11px] font-bold text-[#2EC4D6] hover:text-[#A8E6E8] inline-flex items-center gap-1 transition-colors"
                                 >
-                                    Browse Folders ({cat.folders_count})
+                                    <span className="sm:hidden">Folders ({cat.folders_count})</span>
+                                    <span className="hidden sm:inline">Browse Folders ({cat.folders_count})</span>
                                     <ArrowRight className="w-3 h-3" />
                                 </Link>
                             </div>
@@ -238,107 +233,7 @@ export default function ResourceIndex({ categories = [], resources = { data: [] 
 
             {/* Resources Grid / Cards */}
             {resources.data && resources.data.length > 0 ? (
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 mb-8">
-                    {resources.data.map((res) => (
-                        <div
-                            key={res.id}
-                            className="cyber-glass-card cyber-glass-card-hover overflow-hidden flex flex-col group"
-                        >
-                            {/* Card Media Preview Header */}
-                            <div className="relative aspect-video bg-[#061923] overflow-hidden flex items-center justify-center border-b border-[#A8E6E8]/15">
-                                {res.thumbnail_url ? (
-                                    <img
-                                        src={res.thumbnail_url}
-                                        alt={res.title}
-                                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                                    />
-                                ) : res.resource_type === 'illustration' && res.file_url ? (
-                                    <img
-                                        src={res.file_url}
-                                        alt={res.title}
-                                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                                    />
-                                ) : (
-                                    <div className="text-[#A8E6E8]/40 flex flex-col items-center">
-                                        {res.resource_type === 'video' ? <Video className="w-10 h-10 text-[#2EC4D6]" /> :
-                                         res.resource_type === 'pdf' ? <FileText className="w-10 h-10 text-emerald-400" /> :
-                                         res.resource_type === 'text' ? <BookOpen className="w-10 h-10 text-amber-400" /> :
-                                         <Folder className="w-10 h-10 text-[#A8E6E8]/50" />}
-                                    </div>
-                                )}
-
-                                <span className={`absolute top-2.5 left-2.5 px-2.5 py-0.5 text-[10px] font-bold uppercase rounded-md shadow-md border ${
-                                    res.resource_type === 'video' ? 'bg-[#0B6E8A]/90 text-[#F4FBFC] border-[#2EC4D6]/40' :
-                                    res.resource_type === 'illustration' ? 'bg-sky-500/90 text-white border-sky-400/40' :
-                                    res.resource_type === 'pdf' ? 'bg-emerald-600/90 text-white border-emerald-400/40' :
-                                    'bg-amber-600/90 text-white border-amber-400/40'
-                                }`}>
-                                    {res.resource_type}
-                                </span>
-
-                                <span className={`absolute top-2.5 right-2.5 px-2 py-0.5 text-[10px] font-bold rounded-md uppercase tracking-wider backdrop-blur-md border ${
-                                    res.visibility === 'published'
-                                        ? 'bg-emerald-500/25 text-emerald-300 border-emerald-500/30'
-                                        : 'bg-[#061923]/80 text-[#A8E6E8]/70 border-[#A8E6E8]/20'
-                                }`}>
-                                    {res.visibility}
-                                </span>
-                            </div>
-
-                            {/* Content */}
-                            <div className="p-5 flex-1 flex flex-col justify-between">
-                                <div>
-                                    <div className="text-[11px] font-semibold text-[#2EC4D6] uppercase tracking-wider mb-1 truncate">
-                                        {res.category?.name} {res.folder ? `› ${res.folder.name}` : ''}
-                                    </div>
-                                    <Link
-                                        href={`/admin/resources/${res.id}`}
-                                        className="text-sm font-bold text-[#F4FBFC] hover:text-[#2EC4D6] transition-colors line-clamp-1 block"
-                                    >
-                                        {res.title}
-                                    </Link>
-                                    <p className="text-xs text-[#A8E6E8]/70 mt-1 line-clamp-2 leading-relaxed">
-                                        {res.description || 'No description provided.'}
-                                    </p>
-                                </div>
-
-                                <div className="mt-4 pt-3 border-t border-[#A8E6E8]/15 flex items-center justify-between text-xs text-[#A8E6E8]/70 font-medium">
-                                    <span className="flex items-center gap-1">
-                                        <Eye className="w-3.5 h-3.5 text-[#2EC4D6]" />
-                                        {res.views_count}
-                                    </span>
-                                    <span className="flex items-center gap-1">
-                                        <Download className="w-3.5 h-3.5 text-[#2EC4D6]" />
-                                        {res.downloads_count}
-                                    </span>
-                                    <span className="text-[11px] font-mono text-[#A8E6E8]">
-                                        {res.formatted_file_size}
-                                    </span>
-                                </div>
-                            </div>
-
-                            {/* Action Bar */}
-                            <div className="px-5 py-3 bg-[#061923]/60 border-t border-[#A8E6E8]/15 flex items-center justify-between">
-                                <Link
-                                    href={`/admin/resources/${res.id}`}
-                                    className="text-xs font-bold text-[#2EC4D6] hover:text-[#A8E6E8] inline-flex items-center gap-1 transition-colors"
-                                >
-                                    View Details
-                                    <ArrowRight className="w-3.5 h-3.5" />
-                                </Link>
-                                <div className="flex items-center gap-1">
-                                    <Link
-                                        href={`/admin/resources/${res.id}/edit`}
-                                        className="p-1 text-[#A8E6E8] hover:text-[#2EC4D6] hover:bg-[#0B6E8A]/30 rounded transition-colors"
-                                        title="Edit"
-                                    >
-                                        <Edit3 className="w-3.5 h-3.5" />
-                                    </Link>
-                                </div>
-                            </div>
-                        </div>
-                    ))}
-                </div>
+                <ResourceGrid resources={resources.data} mode="admin" />
             ) : (
                 <div className="cyber-glass-card p-12 text-center my-6">
                     <FolderKanban className="w-12 h-12 text-[#A8E6E8]/30 mx-auto mb-3" />
